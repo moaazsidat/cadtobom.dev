@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cad-to-bom: turn your CAD into a parts list</title>
+<meta name="description" content="Bill of materials, build checklist and cost tracker for hardware designed with AI. Your agent finds the parts; you approve them. Open source and free.">
+<link rel="icon" href="/brand/logo-mark.svg" type="image/svg+xml">
+<meta property="og:title" content="cad-to-bom">
+<meta property="og:description" content="Turn your CAD into a parts list you can buy from, with an agent doing the shopping.">
+<meta property="og:image" content="https://cadtobom.dev/brand/logo-lockup.svg">
+<style>
+:root{--ink:#0f1b24;--muted:#5b6b78;--line:#e3e8ec;--blue:#249ddd;--green:#16925a;--bg:#fff;--soft:#f5f8fa}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:12px clamp(16px,5vw,60px);background:#fffc;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}.brand img{height:26px}
+nav{display:flex;gap:24px;color:var(--muted);font-size:15px}nav a:hover{color:var(--ink)}
+.hero{position:relative;text-align:center;padding:90px 20px 70px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(#249ddd14 1px,transparent 1px),linear-gradient(90deg,#249ddd14 1px,transparent 1px);background-size:28px 28px;mask-image:radial-gradient(ellipse at 50% 35%,#000 20%,transparent 70%);z-index:-1}
+.hero .word{width:min(680px,90vw);height:auto}
+h1{font-size:clamp(28px,4.2vw,44px);line-height:1.15;margin:34px auto 26px;max-width:960px;letter-spacing:-.5px}
+h1 span{color:var(--green)}
+.pills{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:7px 16px;font-size:15px;background:#fff}
+.pill:hover{border-color:#c5ced5}
+.install{max-width:680px;margin:26px auto 0;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left;padding:14px 16px 16px;box-shadow:0 1px 2px #0000000a}
+.install .top{display:flex;justify-content:space-between;align-items:center}
+.label{font-size:12px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+.tabs{display:flex;background:var(--soft);border-radius:999px;padding:3px}
+.tabs button{border:0;background:none;padding:5px 13px;border-radius:999px;font:inherit;font-size:14px;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 2px #0002}
+.cmd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font:15px ui-monospace,SFMono-Regular,Menlo,monospace}
+.cmd code{overflow-x:auto;white-space:nowrap}.cmd code::before{content:"$ ";color:var(--muted)}
+.copy{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:36px;height:36px;cursor:pointer;display:grid;place-items:center;flex:none}
+.copy svg{width:16px;height:16px}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+section.band{padding:70px clamp(16px,5vw,60px);border-top:1px solid var(--line)}
+.wrap{max-width:1080px;margin:auto}
+h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);text-align:center;margin:0 0 30px;font-weight:600}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.step{border:1px solid var(--line);border-radius:14px;padding:22px;background:#fff}
+.step b{display:block;font-size:17px;margin-bottom:6px}.step p{margin:0;color:var(--muted)}
+.step .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;margin-bottom:12px}
+.step:nth-child(2) .n{background:#5fd296}.step:nth-child(3) .n{background:var(--green)}
+.prompt{font-style:italic;color:var(--ink)!important;margin-top:10px!important;font-size:15px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px 40px;max-width:960px;margin:auto}
+.feat div{padding:4px 0}.feat b{display:block}.feat span{color:var(--muted)}
+.agents{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.agents span{border:1px solid var(--line);border-radius:999px;padding:6px 16px;color:var(--muted);font-size:15px}
+.family{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;color:var(--muted)}
+.family a{color:var(--blue);font-weight:600}
+footer{border-top:1px solid var(--line);padding:26px clamp(16px,5vw,60px);display:flex;justify-content:space-between;color:var(--muted);font-size:14px;flex-wrap:wrap;gap:10px}
+footer a:hover{color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/"><img src="/brand/logo-mark.svg" alt="">cad-to-bom</a>
+  <nav>
+    <a href="https://github.com/moaazsidat/cad-to-bom#readme">Docs</a>
+    <a href="https://pypi.org/project/cad-to-bom/">PyPI</a>
+    <a href="https://github.com/moaazsidat/cad-to-bom">GitHub</a>
+  </nav>
+</header>
+
+<main>
+<div class="hero" id="install">
+  <img class="word" src="/brand/logo-wordmark.svg" alt="CAD to BOM">
+  <h1>Turn your CAD into a parts list. <span>Your agent does the shopping.</span></h1>
+  <div class="pills">
+    <a class="pill" href="https://github.com/moaazsidat/cad-to-bom">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      GitHub</a>
+    <a class="pill" href="https://github.com/moaazsidat/cad-to-bom/blob/main/skills/cad-to-bom/SKILL.md">Agent skill</a>
+    <a class="pill" href="https://texttocad.dev">Pairs with text-to-cad</a>
+  </div>
+
+  <div class="install">
+    <div class="top">
+      <span class="label">One-line install</span>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-os="unix">macOS / Linux</button>
+        <button role="tab" aria-selected="false" data-os="win">Windows</button>
+      </div>
+    </div>
+    <div class="cmd">
+      <code id="cmd">curl -fsSL https://cadtobom.dev/install.sh | sh</code>
+      <button class="copy" id="copy" title="Copy" aria-label="Copy command">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+    </div>
+  </div>
+  <p class="note">Installs uv if needed, the <code>cad-to-bom</code> command, and the skill for your agents. Run it again to update. <a href="/install.sh" style="text-decoration:underline">Read the script</a>.</p>
+</div>
+
+<section class="band">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><b>Design</b><p>Your agent models the part with text-to-cad, or any CAD that exports STL or 3MF.</p><p class="prompt">"Write a bom.toml for the lamp from BOM.md and the STL exports."</p></div>
+      <div class="step"><span class="n">2</span><b>Source</b><p>It finds each part on Amazon, AliExpress or your own shops, and records the price, pack size and stated specs.</p><p class="prompt">"Find every part on amazon.ca and AliExpress. Mark cheaper substitutes."</p></div>
+      <div class="step"><span class="n">3</span><b>Approve and buy</b><p>Listings that don't match the specs are flagged and stay out of the total until you approve them. Check off what you order.</p><p class="prompt">"What's left to buy, and what does it cost in CAD?"</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+  <h2>What you get</h2>
+  <div class="feat">
+    <div><b>Bought parts</b><span>From <code>bom.toml</code>, each linked to listings in any Amazon store, AliExpress or a shop you add.</span></div>
+    <div><b>Printed parts</b><span>From your STL and 3MF exports, each with a 3D preview, its size and a filament cost estimate.</span></div>
+    <div><b>Spec checks</b><span>Alternatives sit beside the original listing, with the difference in specs shown until you approve one.</span></div>
+    <div><b>Real costs</b><span>Pack sizes and currencies are handled, using daily exchange rates. Four screws from a 100-pack costs the whole pack.</span></div>
+    <div><b>A checklist</b><span>Every part is to buy, ordered or have, with notes. Filter, sort and search.</span></div>
+    <div><b>Plain files</b><span>Runs locally with no dependencies. Your progress is a JSON file you commit next to your design.</span></div>
+  </div>
+</section>
+
+<section class="band">
+  <h2>Works with these agents</h2>
+  <div class="agents">
+    <span>Claude Code</span><span>Codex</span><span>Cursor</span><span>Gemini CLI</span><span>Copilot CLI</span><span>Windsurf</span><span>any agent with a shell</span>
+  </div>
+</section>
+
+<section class="band" style="background:var(--soft)">
+  <div class="family">Designing the part too? <a href="https://texttocad.dev">text-to-cad</a> designs it; cad-to-bom buys it.</div>
+</section>
+</main>
+
+<footer>
+  <span>cad-to-bom · MIT licensed · open source and free</span>
+  <span><a href="https://github.com/moaazsidat/cad-to-bom">GitHub</a> · <a href="https://pypi.org/project/cad-to-bom/">PyPI</a> · <a href="https://github.com/moaazsidat/cad-to-bom/issues">Issues</a></span>
+</footer>
+
+<script>
+const cmds = { unix: "curl -fsSL https://cadtobom.dev/install.sh | sh", win: "irm https://cadtobom.dev/install.ps1 | iex" };
+const cmd = document.getElementById("cmd");
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
+  cmd.textContent = cmds[b.dataset.os];
+});
+if (/Win/.test(navigator.platform)) document.querySelector('[data-os=win]').click();
+document.getElementById("copy").onclick = async e => {
+  await navigator.clipboard.writeText(cmd.textContent);
+  const btn = e.currentTarget, old = btn.innerHTML; btn.textContent = "✓"; setTimeout(() => btn.innerHTML = old, 1200);
+};
+</script>
+</body>
+</html>
