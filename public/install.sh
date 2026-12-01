@@ -10,7 +10,7 @@
 
 set -eu
 
-SKILL_URL="https://cadtobom.dev/skill/SKILL.md"
+SKILL_URL="${CAD_TO_BOM_SKILL_URL:-https://cadtobom.dev/skill/SKILL.md}"   # the override is for tests
 UV_INSTALLER="https://astral.sh/uv/install.sh"
 
 say() { printf '%s\n' "$*" >&2; }

@@ -8,7 +8,7 @@
 
 function Install-CadToBom {
     $ErrorActionPreference = 'Continue'
-    $SkillUrl = 'https://cadtobom.dev/skill/SKILL.md'
+    $SkillUrl = if ($env:CAD_TO_BOM_SKILL_URL) { $env:CAD_TO_BOM_SKILL_URL } else { 'https://cadtobom.dev/skill/SKILL.md' }  # the override is for tests
 
     function Find-Uv {
         $cmd = Get-Command uv -ErrorAction SilentlyContinue

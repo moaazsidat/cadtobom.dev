@@ -1,0 +1,57 @@
+# Runs the installers from this checkout on fresh macOS, Linux and Windows machines, serving the skill from
+# public/ so the copy here is what gets tested, then checks cad-to-bom runs and the skill landed.
+name: Install
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"     # weekly: catches a broken uv installer or PyPI release
+  workflow_dispatch:
+jobs:
+  unix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Serve public/
+        run: (cd public && python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2
+      - name: Install with no uv and a Claude Code folder
+        run: |
+          rm -f "$(command -v uv)" 2>/dev/null || true
+          mkdir -p "$HOME/.claude"
+          CAD_TO_BOM_SKILL_URL=http://127.0.0.1:8000/skill/SKILL.md sh public/install.sh
+      - name: Check
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          cad-to-bom --version
+          test -s "$HOME/.claude/skills/cad-to-bom/SKILL.md"
+          cad-to-bom doctor --offline || true
+      - name: Run it again (update)
+        run: CAD_TO_BOM_SKILL_URL=http://127.0.0.1:8000/skill/SKILL.md sh public/install.sh
+  windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [powershell, pwsh]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Serve public/
+        run: Start-Process python -ArgumentList '-m','http.server','8000' -WorkingDirectory public -WindowStyle Hidden; Start-Sleep 3
+      - name: Install with a Claude Code folder
+        run: |
+          New-Item -ItemType Directory -Force "$HOME\.claude" | Out-Null
+          $env:CAD_TO_BOM_SKILL_URL = 'http://127.0.0.1:8000/skill/SKILL.md'
+          .\public\install.ps1
+      - name: Check
+        run: |
+          $env:Path = "$HOME\.local\bin;$env:Path"
+          cad-to-bom --version
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          if (-not (Test-Path "$HOME\.claude\skills\cad-to-bom\SKILL.md")) { throw 'skill missing' }
