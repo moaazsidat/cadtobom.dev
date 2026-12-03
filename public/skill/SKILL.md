@@ -1,6 +1,6 @@
 ---
 name: cad-to-bom
-description: Builds and keeps a bill of materials, build checklist and cost tracker for a hardware project with the cad-to-bom CLI - bought parts with shop listings (Amazon, AliExpress, any shop), 3D printed parts from STL/3MF exports, spec checks on substitutes, costs in any currency. Use when the person wants a BOM or parts list, wants parts found or priced, wants a listing or substitute checked against specs, or asks what is left to buy and what it costs. Designing the part itself is text-to-cad's cad skill.
+description: Builds and keeps a bill of materials, build checklist and cost tracker for a hardware project with the cad-to-bom CLI - bought parts with shop listings (Amazon, AliExpress, McMaster-Carr, any shop), 3D printed parts from STL/3MF exports, spec checks on substitutes, costs in any currency. Use when the person wants a BOM or parts list, wants parts found or priced, wants a listing or substitute checked against specs, or asks what is left to buy and what it costs. Designing the part itself is text-to-cad's cad skill.
 license: MIT
 metadata:
   repository: moaazsidat/cad-to-bom
@@ -26,7 +26,7 @@ costs. The person reviews it all in a local page. You propose; they approve.
 
 ## Setup
 
-Written for `cad-to-bom==0.2.0`. Before first use in a chat, run `cad-to-bom --version`. If it fails, or is
+Written for `cad-to-bom==0.2.1`. Before first use in a chat, run `cad-to-bom --version`. If it fails, or is
 older than 0.2.0, ask the person to run the installer (`curl -fsSL https://cadtobom.dev/install.sh | sh`, on
 Windows `irm https://cadtobom.dev/install.ps1 | iex`) or run `uv tool install --upgrade cad-to-bom`. If it is
 older than the release this skill was written for, run `cad-to-bom update`.
