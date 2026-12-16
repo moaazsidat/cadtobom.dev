@@ -21,12 +21,13 @@ costs. The person reviews it all in a local page. You propose; they approve.
 | Find and record listings | `cad-to-bom search`, then `cad-to-bom link` | [Sourcing](references/sourcing.md) |
 | Check a substitute or a listing's specs | `cad-to-bom list --listings --json` | [Specs and review](references/specs-and-review.md) |
 | What's left to buy, and the cost | `cad-to-bom summary --currency <CUR>` | [Costs and currencies](references/costs-and-currencies.md) |
+| Assembly guide: kit, steps, PDF | text-to-cad's `cad.assembly_guide`, then `cad-to-bom assemble` | [Assembly](references/assembly.md) |
 | Show the person | `cad-to-bom serve -c <dir> --open` | |
 | Something is broken | `cad-to-bom doctor -c <dir>` | |
 
 ## Setup
 
-Written for `cad-to-bom==0.3.1`. Before first use in a chat, run `cad-to-bom --version`. If it fails, or is
+Written for `cad-to-bom==0.4.0`. Before first use in a chat, run `cad-to-bom --version`. If it fails, or is
 older than 0.2.0, ask the person to run the installer (`curl -fsSL https://cadtobom.dev/install.sh | sh`, on
 Windows `irm https://cadtobom.dev/install.ps1 | iex`) or run `uv tool install --upgrade cad-to-bom`. If it is
 older than the release this skill was written for, run `cad-to-bom update`.
@@ -51,7 +52,8 @@ Each part's id comes from its section and name (`drive-bought-608-2rs-bearing`);
 - **Only record what a listing states.** Don't infer specs, and never invent a price: read it off the page.
   A gap is flagged for the person, which is the point.
 - **Mark substitutes.** Anything that isn't exactly the specified part is `--alt`.
-- **Status is the person's.** Set `ordered` or `have` only when they say so.
+- **Status is the person's.** Set `ordered` or `have`, a kit line collected or a step done, only when they
+  say so.
 - cad-to-bom does not scrape shops. Finding listings is browser work: yours, or the person's.
 
 ## Reporting
